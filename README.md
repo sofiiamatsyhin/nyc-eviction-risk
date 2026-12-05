@@ -1,7 +1,5 @@
 # NYC Eviction Risk Predictor
 
-CPE 595 · Applied Machine Learning · course project.
-
 Flags NYC residential buildings (3+ units) likely to see a marshal-executed eviction
 in the next two quarters, so legal aid and tenant organizers can reach households
 before a case reaches housing court. Every score comes with the factors behind it.

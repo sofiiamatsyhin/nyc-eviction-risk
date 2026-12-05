@@ -6,3 +6,4 @@ data/raw/
 data/processed/*
 !data/processed/scores_app.parquet
 .ipynb_checkpoints/
+submission/

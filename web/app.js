@@ -221,7 +221,7 @@
         <li>Scores describe buildings, not people. They are meant to direct outreach and legal help, never to screen tenants or set rents.</li>
         <li>Ownership changes, permits and Census rent burden are not yet in the model.</li>
       </ul>
-      <p class="note">CPE 595 Applied Machine Learning · Sofiia Matsyhin · API docs at <a href="/docs">/docs</a></p>`;
+      <p class="note">Sofiia Matsyhin · API docs at <a href="/docs">/docs</a></p>`;
     el.dataset.ready = 1;
   }
 
