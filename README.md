@@ -4,7 +4,7 @@ Flags NYC residential buildings (3+ units) likely to see a marshal-executed evic
 in the next two quarters, so legal aid and tenant organizers can reach households
 before a case reaches housing court. Every score comes with the factors behind it.
 
-**Live app:** _URL goes here once deployed_ · API docs at `/docs`
+**Live app:** https://nyc-eviction-risk.onrender.com · API docs at [/docs](https://nyc-eviction-risk.onrender.com/docs) (free instance: the first visit after a while can take about a minute to wake up)
 
 ## Status (final)
 

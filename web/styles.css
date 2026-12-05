@@ -120,6 +120,8 @@ table.list .why { color: var(--muted); max-width: 380px; }
 .callout b { font-family: var(--serif); font-size: 28px; }
 
 .leaflet-popup-content { font-family: var(--sans); }
+/* Muted basemap so the risk dots stand out */
+.leaflet-tile-pane { filter: grayscale(1) contrast(0.85) brightness(1.08); }
 
 @media (max-width: 900px) {
   :root { --topbar: auto; }

@@ -22,9 +22,9 @@
   function initMap() {
     map = L.map("map", { preferCanvas: true, zoomControl: false }).setView([40.73, -73.93], 11);
     L.control.zoom({ position: "topleft" }).addTo(map);
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-      maxZoom: 19, subdomains: "abcd",
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(map);
     layer = L.layerGroup().addTo(map);
     ["map-boro", "map-band", "map-size"].forEach((id) => $("#" + id).addEventListener("change", loadPoints));
