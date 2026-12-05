@@ -1,0 +1,233 @@
+{
+  "features": [
+    "c311_heat_1q",
+    "c311_heat_4q",
+    "c311_other_1q",
+    "c311_other_4q",
+    "viol_A_1q",
+    "viol_A_4q",
+    "viol_B_1q",
+    "viol_B_4q",
+    "viol_C_1q",
+    "viol_C_4q",
+    "viol_other_1q",
+    "viol_other_4q",
+    "c311_heat_trend",
+    "viol_total_4q",
+    "prior_evictions_4q",
+    "prior_evictions_8q",
+    "unitsres",
+    "yearbuilt",
+    "numfloors",
+    "assess_per_unit",
+    "owner_is_llc",
+    "owner_is_public",
+    "owner_portfolio_size",
+    "c311_heat_4q_per_unit",
+    "c311_other_4q_per_unit",
+    "viol_total_4q_per_unit",
+    "viol_C_4q_per_unit",
+    "prior_evictions_8q_per_unit",
+    "tract_eviction_rate_4q",
+    "tract_heat_rate_4q",
+    "tract_viol_rate_4q",
+    "quarter_of_year",
+    "boro",
+    "bldg_class_group"
+  ],
+  "numeric": [
+    "c311_heat_1q",
+    "c311_heat_4q",
+    "c311_other_1q",
+    "c311_other_4q",
+    "viol_A_1q",
+    "viol_A_4q",
+    "viol_B_1q",
+    "viol_B_4q",
+    "viol_C_1q",
+    "viol_C_4q",
+    "viol_other_1q",
+    "viol_other_4q",
+    "c311_heat_trend",
+    "viol_total_4q",
+    "prior_evictions_4q",
+    "prior_evictions_8q",
+    "unitsres",
+    "yearbuilt",
+    "numfloors",
+    "assess_per_unit",
+    "owner_is_llc",
+    "owner_is_public",
+    "owner_portfolio_size",
+    "c311_heat_4q_per_unit",
+    "c311_other_4q_per_unit",
+    "viol_total_4q_per_unit",
+    "viol_C_4q_per_unit",
+    "prior_evictions_8q_per_unit",
+    "tract_eviction_rate_4q",
+    "tract_heat_rate_4q",
+    "tract_viol_rate_4q",
+    "quarter_of_year"
+  ],
+  "categorical": [
+    "boro",
+    "bldg_class_group"
+  ],
+  "categories": {
+    "boro": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "bldg_class_group": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H",
+      "I",
+      "J",
+      "K",
+      "M",
+      "N",
+      "O",
+      "P",
+      "Q",
+      "R",
+      "S",
+      "V",
+      "W",
+      "Y",
+      "Z"
+    ]
+  },
+  "splits": {
+    "train": [
+      [
+        "2018Q4",
+        "2019Q2"
+      ],
+      [
+        "2022Q2",
+        "2023Q4"
+      ]
+    ],
+    "valid": [
+      "2024Q2",
+      "2024Q4"
+    ],
+    "test": [
+      "2025Q2",
+      "2026Q1"
+    ]
+  },
+  "rows": {
+    "train": 1724850,
+    "valid": 517455,
+    "test": 689940
+  },
+  "results": {
+    "heuristic": {
+      "valid": {
+        "auc_roc": 0.8552082513433962,
+        "avg_precision": 0.2277644866873987,
+        "base_rate": 0.02600226178765297,
+        "precision_at_100": 0.5833333134651184,
+        "precision_at_500": 0.4533332884311676,
+        "precision_at_1000": 0.4259999990463257,
+        "lift_at_500": 17.434379060302764
+      },
+      "test": {
+        "auc_roc": 0.8548501091830927,
+        "avg_precision": 0.22045729576314332,
+        "base_rate": 0.024610836058855057,
+        "precision_at_100": 0.5600000023841858,
+        "precision_at_500": 0.44600000977516174,
+        "precision_at_1000": 0.4124999940395355,
+        "lift_at_500": 18.122099091172057
+      }
+    },
+    "logreg": {
+      "valid": {
+        "auc_roc": 0.9073330216683477,
+        "avg_precision": 0.31629083809909686,
+        "base_rate": 0.02600226178765297,
+        "precision_at_100": 0.8133333325386047,
+        "precision_at_500": 0.669333279132843,
+        "precision_at_1000": 0.5680000185966492,
+        "lift_at_500": 25.74134837188172
+      },
+      "test": {
+        "auc_roc": 0.9020646320466246,
+        "avg_precision": 0.31050003663679365,
+        "base_rate": 0.024610836058855057,
+        "precision_at_100": 0.8799999952316284,
+        "precision_at_500": 0.6579999923706055,
+        "precision_at_1000": 0.5564999580383301,
+        "lift_at_500": 26.736190139865442
+      }
+    },
+    "xgboost": {
+      "valid": {
+        "auc_roc": 0.9144075333415913,
+        "avg_precision": 0.3373401254805828,
+        "base_rate": 0.02600226178765297,
+        "precision_at_100": 0.9133333563804626,
+        "precision_at_500": 0.6980000138282776,
+        "precision_at_1000": 0.6076666712760925,
+        "lift_at_500": 26.843819184980248
+      },
+      "test": {
+        "auc_roc": 0.9076471000679383,
+        "avg_precision": 0.33158703434927944,
+        "base_rate": 0.024610836058855057,
+        "precision_at_100": 0.9025000333786011,
+        "precision_at_500": 0.7114999890327454,
+        "precision_at_1000": 0.6067500114440918,
+        "lift_at_500": 28.91002919735209
+      },
+      "best_iteration": 205
+    }
+  },
+  "importance": {
+    "unitsres": 0.9783300161361694,
+    "c311_other_4q": 0.3088900148868561,
+    "tract_eviction_rate_4q": 0.19468000531196594,
+    "assess_per_unit": 0.14928999543190002,
+    "owner_is_llc": 0.13808000087738037,
+    "viol_B_4q": 0.11337999999523163,
+    "c311_heat_4q": 0.10016000270843506,
+    "boro": 0.09715999662876129,
+    "yearbuilt": 0.08540999889373779,
+    "prior_evictions_8q": 0.08196000009775162,
+    "c311_other_4q_per_unit": 0.06925000250339508,
+    "bldg_class_group": 0.06377000361680984,
+    "tract_viol_rate_4q": 0.05632000043988228,
+    "viol_other_4q": 0.05463999882340431,
+    "prior_evictions_8q_per_unit": 0.05189000070095062,
+    "owner_portfolio_size": 0.04592999815940857,
+    "numfloors": 0.04405000060796738,
+    "viol_C_4q": 0.04159000143408775,
+    "c311_heat_4q_per_unit": 0.03764000162482262,
+    "quarter_of_year": 0.03759999945759773,
+    "tract_heat_rate_4q": 0.03311000019311905,
+    "viol_C_4q_per_unit": 0.02377999946475029,
+    "viol_A_4q": 0.018549999222159386,
+    "viol_total_4q": 0.017580000683665276,
+    "prior_evictions_4q": 0.013729999773204327,
+    "viol_total_4q_per_unit": 0.011309999972581863,
+    "c311_heat_1q": 0.0034099998883903027,
+    "c311_other_1q": 0.0016700000269338489,
+    "c311_heat_trend": 0.001550000044517219,
+    "viol_A_1q": 0.0015200000489130616,
+    "owner_is_public": 0.001230000052601099,
+    "viol_other_1q": 0.001120000029914081,
+    "viol_B_1q": 0.0009599999757483602,
+    "viol_C_1q": 0.0008099999977275729
+  }
+}

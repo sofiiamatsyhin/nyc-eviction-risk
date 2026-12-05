@@ -1,0 +1,193 @@
+{
+  "models": {
+    "size only": {
+      "auc_roc": 0.8561148284925287,
+      "avg_precision": 0.1795968538479732,
+      "base_rate": 0.024610836058855057,
+      "precision_at_100": 0.6499999761581421,
+      "precision_at_500": 0.4449999928474426,
+      "precision_at_1000": 0.3577499985694885,
+      "lift_at_500": 18.081465895073897
+    },
+    "hand rule": {
+      "auc_roc": 0.8548501091830927,
+      "avg_precision": 0.22045729576314332,
+      "base_rate": 0.024610836058855057,
+      "precision_at_100": 0.5600000023841858,
+      "precision_at_500": 0.44600000977516174,
+      "precision_at_1000": 0.4124999940395355,
+      "lift_at_500": 18.122099091172057
+    },
+    "logistic regression": {
+      "auc_roc": 0.9020646320466246,
+      "avg_precision": 0.31050003663679365,
+      "base_rate": 0.024610836058855057,
+      "precision_at_100": 0.8799999952316284,
+      "precision_at_500": 0.6579999923706055,
+      "precision_at_1000": 0.5564999580383301,
+      "lift_at_500": 26.736190139865442
+    },
+    "xgboost": {
+      "auc_roc": 0.9076471000679383,
+      "avg_precision": 0.33158703434927944,
+      "base_rate": 0.024610836058855057,
+      "precision_at_100": 0.9025000333786011,
+      "precision_at_500": 0.7114999890327454,
+      "precision_at_1000": 0.6067500114440918,
+      "lift_at_500": 28.91002919735209
+    },
+    "mlp (pytorch)": {
+      "auc_roc": 0.9076424237179821,
+      "avg_precision": 0.33225984842005846,
+      "base_rate": 0.024610836058855057,
+      "precision_at_100": 0.8899999856948853,
+      "precision_at_500": 0.7174999713897705,
+      "precision_at_1000": 0.6025000214576721,
+      "lift_at_500": 29.153823530168605
+    },
+    "xgboost per-unit: expected count": {
+      "auc_roc": 0.9078150206835459,
+      "avg_precision": 0.33230283801808697,
+      "base_rate": 0.024610836058855057,
+      "precision_at_100": 0.877500057220459,
+      "precision_at_500": 0.7239999771118164,
+      "precision_at_1000": 0.6104999780654907,
+      "lift_at_500": 29.417935066505752
+    }
+  },
+  "mlp": {
+    "history": [
+      {
+        "epoch": 1,
+        "valid_ap": 0.32452866919865647
+      },
+      {
+        "epoch": 2,
+        "valid_ap": 0.33115806646774354
+      },
+      {
+        "epoch": 3,
+        "valid_ap": 0.33301424222553255
+      },
+      {
+        "epoch": 4,
+        "valid_ap": 0.33367158992089874
+      },
+      {
+        "epoch": 5,
+        "valid_ap": 0.33485628768691145
+      },
+      {
+        "epoch": 6,
+        "valid_ap": 0.3364561850405374
+      },
+      {
+        "epoch": 7,
+        "valid_ap": 0.3358236201677207
+      },
+      {
+        "epoch": 8,
+        "valid_ap": 0.33595369854738233
+      },
+      {
+        "epoch": 9,
+        "valid_ap": 0.3365566188868528
+      },
+      {
+        "epoch": 10,
+        "valid_ap": 0.3377726973489679
+      },
+      {
+        "epoch": 11,
+        "valid_ap": 0.33647496067917454
+      },
+      {
+        "epoch": 12,
+        "valid_ap": 0.3354603385386925
+      },
+      {
+        "epoch": 13,
+        "valid_ap": 0.3359120587132884
+      },
+      {
+        "epoch": 14,
+        "valid_ap": 0.3359018020531598
+      }
+    ],
+    "train_seconds": 35.466633319854736,
+    "architecture": "inputs -> 128 -> 64 -> 1, ReLU, dropout 0.2, AdamW",
+    "params": 15873
+  },
+  "rate_model": {
+    "best_iteration": 1009
+  },
+  "top500_profile": {
+    "xgboost (any eviction)": {
+      "precision": 0.7114999890327454,
+      "evictions_caught_per_quarter": 1251.75,
+      "units_per_quarter": 256292.0,
+      "evictions_per_1000_units": 4.884077536559861,
+      "share_3_10_units": 0.0,
+      "share_11_50_units": 0.0015,
+      "median_units": 286.0
+    },
+    "xgboost per-unit rate": {
+      "precision": 0.05650000274181366,
+      "evictions_caught_per_quarter": 39.5,
+      "units_per_quarter": 2051.25,
+      "evictions_per_1000_units": 19.256550883607556,
+      "share_3_10_units": 0.978,
+      "share_11_50_units": 0.0195,
+      "median_units": 3.0
+    },
+    "size only": {
+      "precision": 0.4449999928474426,
+      "evictions_caught_per_quarter": 813.25,
+      "units_per_quarter": 427065.0,
+      "evictions_per_1000_units": 1.904276866519148,
+      "share_3_10_units": 0.0,
+      "share_11_50_units": 0.0,
+      "median_units": 616.5
+    }
+  },
+  "precision_at_200_by_size": {
+    "3-10 units": {
+      "base_rate": 0.006115873344242573,
+      "size only": 0.01249999925494194,
+      "hand rule": 0.0625,
+      "logistic regression": 0.08250000327825546,
+      "xgboost": 0.08125000447034836,
+      "mlp (pytorch)": 0.08749999850988388,
+      "xgboost per-unit: expected count": 0.09375,
+      "xgboost per-unit rate": 0.05624999850988388
+    },
+    "11-50 units": {
+      "base_rate": 0.05668560042977333,
+      "size only": 0.14874999225139618,
+      "hand rule": 0.1550000011920929,
+      "logistic regression": 0.3199999928474426,
+      "xgboost": 0.35249999165534973,
+      "mlp (pytorch)": 0.3675000071525574,
+      "xgboost per-unit: expected count": 0.375,
+      "xgboost per-unit rate": 0.2512499988079071
+    },
+    "51+ units": {
+      "base_rate": 0.16788336634635925,
+      "size only": 0.5637500286102295,
+      "hand rule": 0.6012499928474426,
+      "logistic regression": 0.8112499713897705,
+      "xgboost": 0.84375,
+      "mlp (pytorch)": 0.8487499952316284,
+      "xgboost per-unit: expected count": 0.8312499523162842,
+      "xgboost per-unit rate": 0.5825000405311584
+    }
+  },
+  "cold_start": {
+    "size only": 0.10950000584125519,
+    "hand rule": 0.12200000137090683,
+    "logistic regression": 0.1940000057220459,
+    "xgboost": 0.20149999856948853,
+    "mlp (pytorch)": 0.20149999856948853,
+    "xgboost per-unit: expected count": 0.210999995470047
+  }
+}

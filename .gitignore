@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+data/raw/
+data/processed/*
+!data/processed/scores_app.parquet
+.ipynb_checkpoints/

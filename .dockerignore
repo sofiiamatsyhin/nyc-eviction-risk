@@ -1,0 +1,7 @@
+.venv
+.git
+data/raw
+data/processed/panel.parquet
+notebooks
+reports
+*.docx

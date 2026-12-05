@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NYC Eviction Risk</title>
+  <meta name="description" content="Building-level eviction risk for NYC multi-unit buildings, with the reasons behind each score. For legal aid and tenant organizers.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c1612e'/%3E%3Cpath d='M8 22V14l8-6 8 6v8h-5v-5h-6v5z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <a href="#/" class="brand-link">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>
+          <span class="brand-title">NYC Eviction Risk</span>
+          <span class="brand-sub" id="asof">Loading…</span>
+        </span>
+      </a>
+    </div>
+    <div class="search" role="search">
+      <label for="q" class="sr-only">Search an address</label>
+      <input id="q" type="search" autocomplete="off" placeholder="Search an address, e.g. 2120 Tiebout Ave" aria-autocomplete="list" aria-controls="results">
+      <ul id="results" class="results" role="listbox" hidden></ul>
+    </div>
+    <nav class="tabs" aria-label="Views">
+      <a href="#/" data-view="map">Map</a>
+      <a href="#/list" data-view="list">Outreach list</a>
+      <a href="#/about" data-view="about">How it works</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- MAP VIEW -->
+    <section id="view-map" class="view view-map">
+      <div id="map" aria-label="Map of higher-risk buildings"></div>
+      <div class="map-controls card">
+        <div class="ctl-row">
+          <label>Borough
+            <select id="map-boro">
+              <option value="">All</option><option value="1">Manhattan</option><option value="2">Bronx</option>
+              <option value="3">Brooklyn</option><option value="4">Queens</option><option value="5">Staten Island</option>
+            </select>
+          </label>
+          <label>Show
+            <select id="map-band">
+              <option value="high">High risk only</option>
+              <option value="medium" selected>High + medium</option>
+            </select>
+          </label>
+          <label>Size
+            <select id="map-size">
+              <option value="">All sizes</option><option value="small">3–10 units</option>
+              <option value="medium">11–50 units</option><option value="large">51+ units</option>
+            </select>
+          </label>
+        </div>
+        <div class="legend">
+          <span><i class="dot high"></i>High (top 2%)</span>
+          <span><i class="dot medium"></i>Medium (next 8%)</span>
+          <span class="muted" id="map-count"></span>
+        </div>
+      </div>
+      <aside id="panel" class="panel card" aria-live="polite">
+        <div id="panel-body"></div>
+      </aside>
+    </section>
+
+    <!-- LIST VIEW -->
+    <section id="view-list" class="view view-page" hidden>
+      <div class="page">
+        <p class="eyebrow">Outreach list</p>
+        <h1>Where to knock first</h1>
+        <p class="lede">The highest-risk buildings for the next six months. Filter to your area, choose how to rank, and download the list for a canvassing day.</p>
+        <div class="filters card">
+          <label>Borough
+            <select id="l-boro">
+              <option value="">All</option><option value="1">Manhattan</option><option value="2">Bronx</option>
+              <option value="3">Brooklyn</option><option value="4">Queens</option><option value="5">Staten Island</option>
+            </select>
+          </label>
+          <label>ZIP code <input id="l-zip" inputmode="numeric" maxlength="5" placeholder="any"></label>
+          <label>Size
+            <select id="l-size">
+              <option value="">All sizes</option><option value="small">3–10 units</option>
+              <option value="medium">11–50 units</option><option value="large">51+ units</option>
+            </select>
+          </label>
+          <label>Rank by
+            <select id="l-rank">
+              <option value="risk">Chance of any eviction</option>
+              <option value="per_unit">Evictions per unit</option>
+            </select>
+          </label>
+          <label>Show
+            <select id="l-limit"><option>25</option><option selected>50</option><option>100</option><option>250</option></select>
+          </label>
+          <a id="l-csv" class="btn" href="#" download>Download CSV</a>
+        </div>
+        <p class="hint" id="rank-hint"></p>
+        <div class="table-wrap">
+          <table class="list">
+            <thead><tr><th>#</th><th>Address</th><th class="num">Units</th><th>Risk</th><th class="num">Per unit</th><th>Main reasons</th></tr></thead>
+            <tbody id="l-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT VIEW -->
+    <section id="view-about" class="view view-page" hidden>
+      <div class="page" id="about"></div>
+    </section>
+  </main>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

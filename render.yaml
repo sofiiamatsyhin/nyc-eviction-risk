@@ -1,0 +1,7 @@
+# One-click deploy on Render (free plan): https://render.com/deploy?repo=<this repo's URL>
+services:
+  - type: web
+    name: nyc-eviction-risk
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
