@@ -18,6 +18,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 from fastapi import APIRouter, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -47,6 +48,7 @@ app = FastAPI(title="NYC Eviction Risk API", version="1.0.0", lifespan=lifespan,
                           "Each score is the model's probability that the building sees a "
                           "marshal-executed residential eviction in the next two quarters.")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET"], allow_headers=["*"])
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 api = APIRouter(prefix="/api")
 
 
@@ -190,12 +192,14 @@ def top_csv(borough: int | None = None, zipcode: str | None = None,
 @api.get("/map")
 def map_points(borough: int | None = None, min_band: str = "medium",
                size: str | None = Query(None, pattern="^(small|medium|large)$")):
-    """Compact points for the map layer: [bbl, lat, lon, score, band]."""
+    """Compact points for the map layer: [bbl, lat, lon, score, band, address, units, borough]."""
     df = filtered(borough, None, size, min_band).dropna(subset=["latitude"])
-    return {"fields": ["bbl", "lat", "lon", "risk_score", "band"],
-            "points": [[str(b), round(la, 5), round(lo, 5), round(r * 100, 1), bd]
-                       for b, la, lo, r, bd in zip(df["bbl"], df["latitude"], df["longitude"],
-                                                   df["risk"], df["band"])]}
+    units = df["unitsres"].fillna(0).astype(int)
+    return {"fields": ["bbl", "lat", "lon", "risk_score", "band", "address", "units", "boro"],
+            "points": [[str(b), round(la, 5), round(lo, 5), round(r * 100, 1), str(bd), str(a), int(u), int(bo)]
+                       for b, la, lo, r, bd, a, u, bo in zip(
+                           df["bbl"], df["latitude"], df["longitude"], df["risk"], df["band"],
+                           df["address"], units, df["boro"])]}
 
 
 @api.get("/stats")
