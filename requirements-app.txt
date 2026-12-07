@@ -3,3 +3,4 @@ fastapi==0.115.12
 uvicorn[standard]==0.34.2
 pandas==2.2.3
 pyarrow==19.0.1
+xgboost-cpu==3.4.1

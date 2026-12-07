@@ -7,12 +7,14 @@ Run locally:
     uvicorn api.main:app --reload        # http://localhost:8000  (API docs at /docs)
 """
 import io
+import sys
 from contextlib import asynccontextmanager
 import json
 import os
 from functools import lru_cache
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -23,6 +25,10 @@ from fastapi.responses import StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from eviction_risk.reasons import describe  # noqa: E402
+
+from api import ai  # noqa: E402
 SCORES = Path(os.environ.get("SCORES_PATH", ROOT / "data" / "processed" / "scores_app.parquet"))
 META = ROOT / "models" / "meta.json"
 FINAL = ROOT / "models" / "final_results.json"
@@ -40,6 +46,7 @@ BAND_ORDER = {"high": ["high"], "medium": ["high", "medium"], "low": ["high", "m
 @asynccontextmanager
 async def lifespan(_app):
     scores()  # load once at startup so the first visitor doesn't wait
+    risk_context()
     yield
 
 
@@ -50,6 +57,16 @@ app = FastAPI(title="NYC Eviction Risk API", version="1.0.0", lifespan=lifespan,
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET"], allow_headers=["*"])
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 api = APIRouter(prefix="/api")
+
+
+@lru_cache
+def risk_context():
+    """Sorted citywide risks and the band cut-offs, for scoring what-if results the same way."""
+    df = scores()
+    r = np.sort(df["risk"].to_numpy())
+    hi = float(df.loc[df["band"] == "high", "risk"].min())
+    med = float(df.loc[df["band"] == "medium", "risk"].min())
+    return r, (hi, med)
 
 
 @lru_cache
@@ -145,6 +162,34 @@ def building(bbl: int):
     if hit.empty:
         raise HTTPException(404, "BBL not in the 3+ unit residential building universe")
     return to_record(hit.iloc[0])
+
+
+@api.get("/buildings/{bbl}/whatif")
+def what_if(bbl: int, change: str = Query("", description="comma-separated: heat, complaints, hazard, violations")):
+    """Re-score this building with the XGBoost model after removing some of its own records."""
+    changes = [c for c in change.split(",") if c]
+    res = ai.what_if(bbl, changes, describe, *risk_context())
+    if res is None:
+        raise HTTPException(404, "BBL not in the 3+ unit residential building universe")
+    res["scenarios"] = ai.scenarios_for(bbl)
+    return res
+
+
+@api.get("/buildings/{bbl}/similar")
+def similar_buildings(bbl: int, k: int = Query(5, ge=1, le=20)):
+    """Buildings with the most similar profile in the model's feature space."""
+    df = scores()
+    pairs = ai.similar(bbl, k)
+    if not pairs:
+        raise HTTPException(404, "BBL not in the 3+ unit residential building universe")
+    rows = {int(r["bbl"]): r for r in df[df["bbl"].isin([b for b, _ in pairs])].to_dict("records")}
+    out = []
+    for b, dist in pairs:
+        if b in rows:
+            rec = to_record(rows[b], with_reasons=True)
+            rec["similarity_distance"] = round(dist, 2)
+            out.append(rec)
+    return out
 
 
 @api.get("/search")

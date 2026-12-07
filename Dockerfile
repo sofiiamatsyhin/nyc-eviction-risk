@@ -6,8 +6,9 @@ COPY requirements-app.txt .
 RUN pip install --no-cache-dir -r requirements-app.txt
 COPY api/ api/
 COPY web/ web/
-COPY models/meta.json models/final_results.json models/analysis.json models/
-COPY data/processed/scores_app.parquet data/processed/
+COPY src/eviction_risk/__init__.py src/eviction_risk/reasons.py src/eviction_risk/
+COPY models/meta.json models/final_results.json models/analysis.json models/xgb.json models/
+COPY data/processed/scores_app.parquet data/processed/features_app.parquet data/processed/
 # Hosts like Render and Hugging Face pass the port in $PORT.
 ENV PORT=8000
 EXPOSE 8000

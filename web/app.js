@@ -164,6 +164,9 @@
       <div class="section-title"><h3>Why this score</h3></div>
       <ul class="reasons">${reasons}</ul>
 
+      <div class="section-title"><h3>What if…</h3><span class="ai-tag" title="Re-scored live by the trained model">Model re-scores live</span></div>
+      <div class="whatif" id="whatif"><div class="sk" style="height:120px"></div></div>
+
       <div class="section-title"><h3>Building</h3></div>
       <div class="facts">
         <div class="fact"><span>Among ${esc(SIZE[b.size_band] || "similar")} buildings</span><b>${b.size_band_percentile == null ? "—" : ord(b.size_band_percentile) + " pct."}</b></div>
@@ -179,11 +182,63 @@
         <a class="btn" href="https://propertyinformationportal.nyc.gov/parcels/parcel/${esc(b.bbl)}" target="_blank" rel="noopener">Property portal ↗</a>
         <a class="btn" href="https://hpdonline.nyc.gov/hpdonline/" target="_blank" rel="noopener">HPD Online ↗</a>
       </div>
+      <div class="section-title"><h3>Similar buildings</h3><span class="ai-tag" title="Nearest neighbours in the model's feature space">Closest profiles</span></div>
+      <ul class="in-view similar" id="similar"><li><div class="sk" style="height:40px"></div></li></ul>
+
       <p class="note">Scored ${esc(b.as_of_quarter)}. The score is the model's probability that a marshal executes at least one residential eviction in this building in the next two quarters. Reasons are the factors that pushed this building's score up the most (SHAP values), written with its own numbers.</p>`;
     $("#copy-link").addEventListener("click", async () => {
       try { await navigator.clipboard.writeText(location.href); toast("Link copied"); } catch { toast("Copy the address bar to share"); }
     });
     if (window.innerWidth <= 760) $("#panel").scrollIntoView({ behavior: "smooth", block: "start" });
+    initWhatIf(b);
+    loadSimilar(b);
+  }
+
+  /* ------------------------------------------------- what-if (AI feature) */
+  async function initWhatIf(b) {
+    const box = $("#whatif"); if (!box) return;
+    let data;
+    try { data = await get(`/buildings/${b.bbl}/whatif`); } catch { box.innerHTML = `<p class="muted">Not available right now.</p>`; return; }
+    if (currentBbl() !== b.bbl) return;
+    const opts = data.scenarios.map((sc) => `<label class="toggle ${sc.available ? "" : "off"}">
+        <input type="checkbox" value="${sc.id}" ${sc.available ? "" : "disabled"}>
+        <span class="sw" aria-hidden="true"></span>
+        <span>${esc(sc.label)}${sc.available ? "" : ` <em>(none on record)</em>`}</span></label>`).join("");
+    box.innerHTML = `<p class="wi-intro">Change this building's own records and the model re-scores it. Useful for seeing which problems matter most if they were fixed.</p>
+      <div class="toggles">${opts}</div>
+      <div class="wi-result" id="wi-result" aria-live="polite"></div>`;
+    const run = async () => {
+      const ch = $$("#whatif input:checked").map((i) => i.value);
+      const out = $("#wi-result");
+      if (!ch.length) { out.innerHTML = `<p class="muted wi-hint">Pick a change above to see the new score.</p>`; return; }
+      out.classList.add("busy");
+      const r = await get(`/buildings/${b.bbl}/whatif?change=${ch.join(",")}`);
+      out.classList.remove("busy");
+      const s0 = r.base.risk_score, s1 = r.scenario.risk_score, d = r.change_points;
+      const max = Math.max(s0, s1, 1);
+      out.innerHTML = `
+        <div class="wi-bars">
+          <div class="wi-row"><span class="wi-lab">Now</span><span class="wi-track"><i class="${r.base.risk_band}" style="width:${(100 * s0 / max).toFixed(1)}%"></i></span><b>${fmt(s0, 1)}%</b></div>
+          <div class="wi-row"><span class="wi-lab">What if</span><span class="wi-track"><i class="${r.scenario.risk_band}" style="width:${(100 * s1 / max).toFixed(1)}%"></i></span><b>${fmt(s1, 1)}%</b></div>
+        </div>
+        <p class="wi-sum"><b class="${d < 0 ? "down" : "up"}">${d < 0 ? "↓" : "↑"} ${fmt(Math.abs(d), 1)} points</b> · ${BAND[r.scenario.risk_band]}, ${ord(r.scenario.risk_percentile)} percentile citywide</p>
+        ${r.scenario.reasons.length ? `<p class="wi-then">Then the main drivers would be: ${r.scenario.reasons.slice(0, 3).map((x) => esc(x.text)).join(" · ")}</p>` : ""}
+        <p class="wi-note">${esc(r.note)}</p>`;
+    };
+    $$("#whatif input").forEach((i) => i.addEventListener("change", run));
+    run();
+  }
+
+  /* --------------------------------------------- similar buildings (AI) */
+  async function loadSimilar(b) {
+    const ul = $("#similar"); if (!ul) return;
+    let rows;
+    try { rows = await get(`/buildings/${b.bbl}/similar?k=5`); } catch { ul.innerHTML = `<li class="muted">Not available right now.</li>`; return; }
+    if (currentBbl() !== b.bbl) return;
+    ul.innerHTML = rows.map((d) => `<li><a href="#/b/${d.bbl}">
+        <span class="a">${esc(title(d.address))}</span>
+        <span class="m">${esc(d.borough)} · ${fmt(d.units)} units${(() => { const r = (d.reasons || []).find((x) => !/building \(|units$/.test(x.text)); return r ? " · " + esc(r.text) : ""; })()}</span>
+        ${badge(d.risk_band, fmt(d.risk_score, 1))}</a></li>`).join("");
   }
 
   /* -------------------------------------------------------------- search */
@@ -303,6 +358,8 @@
       </div>
       <h2>Reading a score</h2>
       <p>The score is the model's probability of at least one executed eviction in the building in the next two quarters. Levels are relative: <b>high</b> is the top 2% of buildings citywide, <b>medium</b> the next 8%. Reasons come from SHAP values: the features that pushed that building's score up the most.</p>
+      <h2>What if, and similar buildings</h2>
+      <p>On a building page, <b>What if…</b> changes that building's own records (for example, no heat complaints in the last year) and the same XGBoost model scores it again, with new reasons. It shows which problems drive the risk most, though it is a model estimate, not a promise of what would happen. <b>Similar buildings</b> finds the five buildings closest to it in the model's feature space: size, age, value, owner, complaints, violations, eviction history and neighborhood.</p>
       <h2>Limits and responsible use</h2>
       <ul>
         <li>It predicts executed evictions, not court filings, which are far more common but not public.</li>

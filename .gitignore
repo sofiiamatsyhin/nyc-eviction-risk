@@ -5,5 +5,7 @@ __pycache__/
 data/raw/
 data/processed/*
 !data/processed/scores_app.parquet
+!data/processed/features_app.parquet
 .ipynb_checkpoints/
+
 submission/

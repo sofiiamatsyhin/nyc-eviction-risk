@@ -17,6 +17,7 @@ before a case reaches housing court. Every score comes with the factors behind i
 | PyTorch MLP comparison | done (ties XGBoost; trees kept for explanations) |
 | Per-unit Poisson model (size-fair ranking) | done |
 | Scoring API (FastAPI) + web app (search, building page, map, outreach list) | done |
+| What-if re-scoring and similar buildings (model served live) | done |
 | Docker image + Render blueprint | done |
 | ACS rent burden | code ready, needs `CENSUS_API_KEY` |
 | ACRIS ownership changes, DOB permits | not done (future work) |
@@ -79,7 +80,8 @@ export PYTHONPATH=src
 
 * `requirements.txt` (full pipeline): pandas, pyarrow, numpy, scikit-learn, xgboost, torch,
   matplotlib, joblib, requests, fastapi, uvicorn.
-* `requirements-app.txt` (web app only, pinned): fastapi, uvicorn, pandas, pyarrow.
+* `requirements-app.txt` (web app only, pinned): fastapi, uvicorn, pandas, pyarrow, xgboost-cpu
+  (the app loads `models/xgb.json` and `data/processed/features_app.parquet` for what-if scoring).
 * Front end: plain HTML/CSS/JavaScript with Leaflet 1.9.4 (vendored in `web/vendor/`) and
   OpenStreetMap tiles. No build step.
 
@@ -89,9 +91,15 @@ export PYTHONPATH=src
   open a building. The sidebar lists the highest-risk buildings in the current view.
 * **Search:** type an address or a 10-digit BBL (press `/` to jump to the search box). The
   building page shows the score, percentile, reasons, building facts and the owner of record.
+* **What if…:** on a building page, switch off some of the building's own records (heat
+  complaints, other complaints, hazardous violations, all violations). The XGBoost model
+  re-scores the building live and gives the new main drivers (`api/ai.py`).
+* **Similar buildings:** the five buildings closest to this one in the model's feature space
+  (standardized, log-scaled size, age, value, owner, complaints, violations, history, neighborhood).
 * **Outreach list:** filter by borough, ZIP and size; rank by chance of any eviction or by
   evictions per apartment; download as CSV.
-* **API:** `GET /api/buildings/{bbl}`, `/api/search?q=`, `/api/top?borough=&size=&rank_by=`,
+* **API:** `GET /api/buildings/{bbl}`, `/api/buildings/{bbl}/whatif?change=heat,hazard`,
+  `/api/buildings/{bbl}/similar`, `/api/search?q=`, `/api/top?borough=&size=&rank_by=`,
   `/api/top.csv`, `/api/map`, `/api/stats`, `/api/model`, `/api/health` (see `/docs`).
 
 ## AI tools used
