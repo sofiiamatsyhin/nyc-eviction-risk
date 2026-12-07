@@ -46,19 +46,64 @@ before a case reaches housing court. Every score comes with the factors behind i
 Full numbers: `models/meta.json`, `models/analysis.json`, `models/final_results.json`;
 figures in `reports/figures/`.
 
-## Setup
+## Quick start: run the web app only
+
+The repo ships the scored buildings (`data/processed/scores_app.parquet`), so the app runs
+without downloading or training anything:
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-app.txt
+.venv/bin/uvicorn api.main:app --reload      # http://localhost:8000 · API docs at /docs
+```
+
+Or with Docker: `docker build -t eviction-risk . && docker run -p 8000:8000 eviction-risk`.
+
+## Full pipeline: data, training, scoring
+
+Python 3.11+ (tested on 3.12 and 3.13). About 8 GB RAM; the full run takes roughly 30–40 minutes on a laptop.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 export PYTHONPATH=src
-.venv/bin/python -m eviction_risk.ingest      # ~10 min; optional: CENSUS_API_KEY, SOCRATA_APP_TOKEN
-.venv/bin/python -m eviction_risk.features    # -> data/processed/panel.parquet
-.venv/bin/python -m eviction_risk.train       # -> models/, reports/figures/
-.venv/bin/python -m eviction_risk.analysis    # baselines, cold start, ablation
-.venv/bin/python -m eviction_risk.final_models  # MLP + per-unit model -> models/
-.venv/bin/python -m eviction_risk.score       # -> data/processed/scores_latest.parquet, scores_app.parquet
-.venv/bin/uvicorn api.main:app --reload       # app at http://localhost:8000, docs at /docs
+.venv/bin/python -m eviction_risk.ingest        # ~10 min; optional: CENSUS_API_KEY, SOCRATA_APP_TOKEN
+.venv/bin/python -m eviction_risk.features      # -> data/processed/panel.parquet
+.venv/bin/python -m eviction_risk.train         # baselines, logistic regression, XGBoost -> models/, reports/figures/
+.venv/bin/python -m eviction_risk.analysis      # cold start, ablation, size bands -> models/analysis.json
+.venv/bin/python -m eviction_risk.final_models  # PyTorch MLP + per-unit Poisson model -> models/final_results.json
+.venv/bin/python -m eviction_risk.score         # latest quarter -> data/processed/scores_latest.parquet, scores_app.parquet
+.venv/bin/uvicorn api.main:app --reload
 ```
+
+## Dependencies
+
+* `requirements.txt` (full pipeline): pandas, pyarrow, numpy, scikit-learn, xgboost, torch,
+  matplotlib, joblib, requests, fastapi, uvicorn.
+* `requirements-app.txt` (web app only, pinned): fastapi, uvicorn, pandas, pyarrow.
+* Front end: plain HTML/CSS/JavaScript with Leaflet 1.9.4 (vendored in `web/vendor/`) and
+  OpenStreetMap tiles. No build step.
+
+## Usage
+
+* **Map:** high-risk (top 2%) and medium-risk (next 8%) buildings; hover for details, click to
+  open a building. The sidebar lists the highest-risk buildings in the current view.
+* **Search:** type an address or a 10-digit BBL (press `/` to jump to the search box). The
+  building page shows the score, percentile, reasons, building facts and the owner of record.
+* **Outreach list:** filter by borough, ZIP and size; rank by chance of any eviction or by
+  evictions per apartment; download as CSV.
+* **API:** `GET /api/buildings/{bbl}`, `/api/search?q=`, `/api/top?borough=&size=&rank_by=`,
+  `/api/top.csv`, `/api/map`, `/api/stats`, `/api/model`, `/api/health` (see `/docs`).
+
+## AI tools used
+
+* **Claude (Anthropic)** was used as a coding and writing assistant: scoping the proposal,
+  writing and debugging the pipeline, model, API and front-end code, and drafting the slides
+  and report. All code was reviewed, run and tested, and every reported number comes from the
+  saved outputs in `models/`. Checks during development caught missing 311 years (two
+  datasets), label leakage between splits, slow downloads, the "just big buildings" question,
+  and memory limits on the free host.
+* **ML libraries:** XGBoost (main model, SHAP contributions via `pred_contribs`), PyTorch (MLP
+  comparison), scikit-learn (logistic regression, metrics).
 
 ## Design
 
